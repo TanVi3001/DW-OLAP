@@ -1,5 +1,91 @@
 # Kết quả Pivot Excel
 
+
+## Ảnh kết quả Pivot Excel
+
+Ảnh được chụp trong Excel từ workbook đã lưu, với bộ lọc và vùng hiển thị tại thời điểm mở. Excel đang tắt kết nối dữ liệu ngoài nên ảnh thể hiện dữ liệu đã lưu, không phải kết quả vừa refresh. Với các bảng dài (đặc biệt câu 8, 11 và 12), ảnh chỉ hiển thị một phần; mở workbook để xem toàn bộ. Hai sheet Junction và Roundabout của câu a đang có bộ lọc hạ tầng `All` trong ảnh, không suy ra số vụ có thuộc tính `True` từ các ảnh đó.
+
+### Câu a — Railway
+
+![Câu a — Railway](Snapshots/01a_railway.png)
+
+### Câu a — Junction
+
+![Câu a — Junction](Snapshots/01b_junction.png)
+
+### Câu a — Roundabout
+
+![Câu a — Roundabout](Snapshots/01c_roundabout.png)
+
+### Câu a — Traffic Signal
+
+![Câu a — Traffic Signal](Snapshots/01d_traffic_signal.png)
+
+### Câu b
+
+![Câu b](Snapshots/02_pivot_b.jpg)
+
+### Câu c
+
+![Câu c](Snapshots/pivot_c.jpg)
+
+### Câu d
+
+![Câu d](Snapshots/pivot_d.jpg)
+
+### Câu e — phần đầu
+
+![Câu e — phần đầu](Snapshots/pivot_e.jpg)
+
+### Câu e — phần cuối
+
+![Câu e — phần cuối](Snapshots/pivot_e_cuoi.jpg)
+
+### Câu f
+
+![Câu f](Snapshots/pivot_f.jpg)
+
+### Câu g — phần đầu
+
+![Câu g — phần đầu](Snapshots/pivot_g.jpg)
+
+### Câu g — phần cuối
+
+![Câu g — phần cuối](Snapshots/pivot_g_cuoi.jpg)
+
+### Câu 8
+
+![Câu 8](Snapshots/pivot_8.jpg)
+
+### Câu 9
+
+![Câu 9](Snapshots/pivot_9.jpg)
+
+### Câu 10
+
+![Câu 10](Snapshots/pivot_10.jpg)
+
+### Câu 11
+
+![Câu 11](Snapshots/pivot_11.jpg)
+
+### Câu 12
+
+![Câu 12](Snapshots/pivot_12.jpg)
+
+### Câu 13
+
+![Câu 13](Snapshots/pivot_13.jpg)
+
+### Câu 14
+
+![Câu 14](Snapshots/pivot_14.jpg)
+
+### Câu 15
+
+![Câu 15](Snapshots/pivot_15.jpg)
+
+
 | Câu | Workbook | Nội dung |
 |---|---|---|
 | a | [Pivot_a.xlsx](Pivot_a.xlsx) | Số vụ theo năm và bốn điều kiện hạ tầng; đối chiếu toàn quốc với California |
