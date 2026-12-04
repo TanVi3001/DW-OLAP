@@ -78,6 +78,10 @@ Precision phản ánh mức chính xác trong các dự đoán thuộc một l�
 
 ### 5.3.1. XGBoost
 
+![Pipeline XGBoost](Pipeline/Pipeline_XGBoost.png)
+
+*Sơ đồ pipeline XGBoost theo cấu hình ban đầu và kết quả test đã lưu.*
+
 #### 5.3.1.1. Cách triển khai ban đầu
 
 XGBoost xây dựng các cây liên tiếp, mỗi cây góp phần điều chỉnh dự đoán của tổ hợp trước đó. Notebook sử dụng bài toán đa lớp `multi:softprob`, trả về xác suất bốn lớp. Dữ liệu đã mã hóa được đưa vào mô hình cùng trọng số mẫu tương ứng với lớp; validation theo dõi `mlogloss` để dừng sớm.
@@ -101,6 +105,10 @@ Nguồn: [output XGBoost gốc](Output/xgboost.ipynb) và [output fine-tune XGBo
 *Hình 5.3. Ma trận nhầm lẫn XGBoost sau fine-tune trên tập test.*
 
 ### 5.3.2. WCFR–XGBoost
+
+![Pipeline WCFR–XGBoost](Pipeline/Pipeline_WCFR_XGBoost.png)
+
+*Sơ đồ pipeline WCFR–XGBoost theo cấu hình ban đầu K=10.*
 
 #### 5.3.2.1. Cách triển khai ban đầu
 
@@ -143,6 +151,10 @@ Nguồn: [output WCFR gốc](Output/wcfr-xgboost1.ipynb), [quét K](Output/1-39-
 
 ### 5.3.3. FT-Transformer
 
+![Pipeline FT-Transformer](FT-Transformer.png)
+
+*Sơ đồ pipeline FT-Transformer theo cấu hình ban đầu.*
+
 #### 5.3.3.1. Cách triển khai ban đầu
 
 FT-Transformer chuyển đặc trưng số và đặc trưng phân loại thành các token. Các Transformer block áp dụng self-attention để học tương tác giữa các token, sau đó phần đầu ra chuyển biểu diễn tổng hợp thành bốn logits. Notebook sử dụng implementation FT-Transformer của `rtdl_revisiting_models`, hàm mất mát weighted cross-entropy và AdamW.
@@ -166,6 +178,10 @@ Nguồn: [output FT-Transformer gốc](Output/chapter5-ft-transformer-kaggle.ipy
 *Hình 5.9. Ma trận nhầm lẫn FT-Transformer sau fine-tune trên tập test.*
 
 ### 5.3.4. TabM
+
+![Pipeline TabM](Pipeline/Pipeline_TabM.png)
+
+*Sơ đồ pipeline TabM theo cấu hình ban đầu.*
 
 #### 5.3.4.1. Cách triển khai ban đầu
 
