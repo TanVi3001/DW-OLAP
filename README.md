@@ -89,7 +89,7 @@ Kho dữ liệu sử dụng mô hình **Star Schema**, gồm:
 
 ### 4.7. Data Mining
 
-Thực nghiệm phân loại Severity 1–4 bằng XGBoost, WCFR–XGBoost, FT-Transformer và TabM trên `Accidents_500.csv`. Notebook gốc, bản fine-tune và output đã chạy nằm tại [DataMining/](DataMining/). Severity thể hiện mức ảnh hưởng đến giao thông, không phải số thương vong. Xem [hướng dẫn Data Mining](DataMining/README.md) để phân biệt các phiên bản và cách chạy.
+Thực nghiệm phân loại Severity 1–4 bằng XGBoost, WCFR–XGBoost, FT-Transformer và TabM trên `Accidents_500.csv`. Notebook gốc, bản fine-tune và output đã chạy nằm tại [DataMining/](DataMining/). Severity thể hiện mức ảnh hưởng đến giao thông, không phải số thương vong. Xem [Data Mining](DataMining/README.md) để phân biệt các phiên bản và cách chạy.
 
 ## 5. Cấu trúc repository
 
@@ -104,7 +104,7 @@ DW-OLAP/
 ├── SQL/                  # Script kho dữ liệu
 ├── SSAS/                 # Cube, dimensions, partitions; MDX/ chứa truy vấn 15 câu
 ├── SSIS/                 # Project và package ETL
-├── Tai_lieu/             # Đề bài, hướng dẫn và báo cáo
+├── Tai_lieu/             # Đề bài và báo cáo
 ├── tools/                # Script tiền xử lý CSV, deploy và kiểm chứng SSAS
 └── README.md
 ```
@@ -119,8 +119,8 @@ DW-OLAP/
 | [`tools/clean_columns.py`](tools/clean_columns.py), [`tools/split_csv.py`](tools/split_csv.py) | Tiền xử lý: giữ 31 cột cần dùng, cắt CSV thành 2 phần |
 | [`Pivot_Excel/`](Pivot_Excel/) | Kết quả phân tích bằng Excel PivotTable |
 | [`PowerBI/`](PowerBI/) | Báo cáo trực quan Power BI |
-| [`DataMining/`](DataMining/) | Notebook, hướng dẫn và kết quả Data Mining |
-| [`Tai_lieu/`](Tai_lieu/) | Ngữ cảnh, 15 câu hỏi và hướng dẫn |
+| [`DataMining/`](DataMining/) | Notebook và kết quả Data Mining |
+| [`Tai_lieu/`](Tai_lieu/) | Ngữ cảnh và 15 câu hỏi |
 
 ## 6. Cách mở và sử dụng
 
@@ -167,8 +167,6 @@ Hướng phát triển tiếp theo:
 ## 8. Tài liệu tham khảo trong repository
 
 - [Ngữ cảnh và 15 câu hỏi nghiệp vụ](Tai_lieu/ngu_canh_va_bo_cau_hoi_nghiep_vu.md)
-- [Hướng dẫn câu a: Cube Browser, Pivot Excel và MDX](Tai_lieu/Huong_dan_bao_cao_cau_a.md)
-- [Hướng dẫn câu f: Top 5 street tại California](Tai_lieu/Huong_dan_cau_f_Top5.md)
 - [Bảng phân công](Tai_lieu/Bao_cao/24520814_24521985_Phan_cong.docx)
 - [Báo cáo SSIS](Tai_lieu/Bao_cao/24520814_24521985_SSIS.docx)
 - [Kế hoạch triển khai](Tai_lieu/Bao_cao/Plan_trien_khai_Chuong_5_US_Accidents.docx)
