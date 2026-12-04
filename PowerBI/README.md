@@ -19,7 +19,7 @@
 *Ảnh được chụp khi bộ lọc tiểu bang đang chọn California; kết quả trên trang chịu tác động của bộ lọc này.*
 
 
-Thư mục chứa `3_PBi.pbix` và `Video_Olap_PBI.pbix`. Báo cáo `3_PBi.pbix` sử dụng kết nối tới cube SSAS của project; để mở trên máy khác cần kiểm tra server, database, quyền truy cập và trạng thái kết nối.
+Thư mục chứa báo cáo `3_PBi.pbix`. Báo cáo `3_PBi.pbix` sử dụng kết nối tới cube SSAS của project; để mở trên máy khác cần kiểm tra server, database, quyền truy cập và trạng thái kết nối.
 
 Báo cáo có các trang phân tích Severity, Top 5 bang theo Distance và hạ tầng giao thông. Bộ lọc trên trang tác động đến kết quả hiển thị; khi so sánh số liệu cần kiểm tra trạng thái lọc, đặc biệt bộ lọc tiểu bang trong bảng so sánh toàn quốc với California.
 
