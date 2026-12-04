@@ -1,0 +1,393 @@
+-- Câu a — Tai nạn theo cấu trúc đường và đèn giao thông
+-- Đề: Thống kê số vụ tai nạn theo từng năm tại các vị trí có:
+-- nút giao(junction), vòng xoay(roundabout), đường sắt(railway) và đèn giao thông(traffic signal); so sánh số vụ toàn quốc với bang California{CA}.
+
+WITH
+-- Tạo measure tính toán tên "US Junction"
+MEMBER [Measures].[US Junction] AS
+	([Measures].[FACT ACCIDENT COUNT], -- Số vụ tai nạn
+	 [DIM ROAD STRUCTURE].[JUNCTION].&[TRUE]  -- Chỉ tính các vụ tại vị trí có Junction = True (nút giao)
+	)
+
+MEMBER [Measures].[CA Junction] AS
+	([Measures].[FACT ACCIDENT COUNT],
+	 [DIM LOCATION].[STATE].&[CA], -- Tính thêm bang là California
+	 [DIM ROAD STRUCTURE].[JUNCTION].&[TRUE]
+	)
+
+MEMBER [Measures].[US Roundabout] AS
+	([Measures].[FACT ACCIDENT COUNT],
+	 [DIM ROAD STRUCTURE].[ROUNDABOUT].&[TRUE]
+	)
+
+MEMBER [Measures].[CA Roundabout] AS
+	([Measures].[FACT ACCIDENT COUNT],
+	 [DIM LOCATION].[STATE].&[CA],
+	 [DIM ROAD STRUCTURE].[ROUNDABOUT].&[TRUE]
+	)
+
+MEMBER [Measures].[US Railway] AS
+	([Measures].[FACT ACCIDENT COUNT],
+	 [DIM ROAD STRUCTURE].[RAILWAY].&[TRUE]
+	)
+
+MEMBER [Measures].[CA Railway] AS
+	([Measures].[FACT ACCIDENT COUNT],
+	 [DIM LOCATION].[STATE].&[CA],
+	 [DIM ROAD STRUCTURE].[RAILWAY].&[TRUE]
+	 )
+
+MEMBER [Measures].[US TRAFFIC SIGNAL] AS
+	([Measures].[FACT ACCIDENT COUNT],
+	 [DIM TRAFFIC SIGNAL].[TRAFFIC SIGNAL].&[TRUE]
+	)
+
+MEMBER [Measures].[CA TRAFFIC SIGNAL] AS
+	([Measures].[FACT ACCIDENT COUNT],
+	 [DIM LOCATION].[STATE].&[CA],
+	 [DIM TRAFFIC SIGNAL].[TRAFFIC SIGNAL].&[TRUE]
+	)
+
+SELECT
+{
+	[Measures].[US_JUNCTION],
+	[Measures].[CA_JUNCTION],
+	[Measures].[US_ROUNDABOUT],
+	[Measures].[CA_ROUNDABOUT],
+	[Measures].[US_RAILWAY],
+	[Measures].[CA_RAILWAY],
+	[Measures].[US_TRAFFIC_SIGNAL],
+	[Measures].[CA_TRAFFIC_SIGNAL]
+} ON COLUMNS,
+	[ID START DATE].[YEAR].MEMBERS ON ROWS
+FROM [US Accidents DW];
+
+
+
+
+-- ================================================================================ --
+-- Câu b — Thành phố có nhiều tai nạn Severity 4 nhất
+-- Đề: Cho biết thành phố có nhiều vụ tai nạn mức Severity 4 nhất trong năm 2021.
+-- Cách 1: ko sài Calculated Member
+SELECT
+	[Measures].[FACT ACCIDENT COUNT] ON COLUMNS, -- Hiển thị số vụ tai nạn
+
+	TOPCOUNT(
+		NONEMPTY(
+			[DIM LOCATION].[CITY].[CITY].MEMBERS, -- Lấy danh sách thành phố
+
+			(
+				[Measures].[FACT ACCIDENT COUNT],  -- Đếm số vụ tai nạn
+				[DIM SEVERITY].[ID SEVERITY].&[4], -- Chỉ xét Severity 4
+				[ID START DATE].[YEAR].&[2021]	   -- Chỉ xét năm 2021
+			)
+		), -- Loại các thành phố ko có dữ liệu thoả điều kiện
+
+		1, -- Chọn 1 thành phố đứng đầu
+
+		(
+            [Measures].[FACT ACCIDENT Count],    -- Xếp hạng theo số vụ tai nạn
+            [DIM SEVERITY].[ID SEVERITY].&[4],   -- Với Severity 4
+            [ID START DATE].[YEAR].&[2021]       -- Trong năm 2021
+        )
+	) ON ROWS -- Hiển thị thành phố được chọn trên dòng
+
+FROM [US Accidents DW]
+
+WHERE (
+    [DIM SEVERITY].[ID SEVERITY].&[4], -- Lọc kết quả hiển thị theo Severity 4
+    [ID START DATE].[YEAR].&[2021]     -- Lọc kết quả hiển thị theo năm 2021
+);
+
+-- CÁCH 2: Sài calculated members
+
+WITH
+MEMBER [Measures].[Severity4_2021_Count] AS
+    (
+        [Measures].[FACT ACCIDENT Count], -- Đếm số vụ tai nạn
+        [DIM SEVERITY].[ID SEVERITY].&[4], -- Chỉ xét Severity 4
+        [ID START DATE].[YEAR].&[2021]     -- Chỉ xét năm 2021
+    )
+
+SELECT
+    [Measures].[Severity4_2021_Count] ON COLUMNS, -- Hiển thị số vụ đã lọc
+
+    TOPCOUNT(
+        NONEMPTY(
+            [DIM LOCATION].[CITY].[CITY].MEMBERS, -- Danh sách thành phố
+            [Measures].[Severity4_2021_Count]     -- Giữ thành phố có dữ liệu
+        ),
+        1, -- Chọn 1 thành phố đứng đầu
+        [Measures].[Severity4_2021_Count] -- Xếp hạng theo số vụ đã lọc
+    ) ON ROWS
+
+FROM [US Accidents DW];
+
+
+-- Câu 3: Liệt kê các thành phố thuộc bang Texas có trên 1.000 vụ tai nạn,
+-- kèm số vụ và chiều dài trung bình đoạn đường bị ảnh hưởng; sắp xếp số vụ giảm dần.
+-- Distance: chiều dài đoạn đường bị ảnh hưởng bởi tai nạn
+
+WITH
+MEMBER [Measures].[Avg_Distance_Query] AS
+	IIF(
+		[Measures].[FACT ACCIDENT Count] = 0,
+		NULL, -- không tính trung bình khi số vụ bằng 0
+
+		ROUND(
+		[Measures].[DISTANCE] -- Tổng chiều dài bị ảnh hưởng
+		/ [Measures].[FACT ACCIDENT Count], -- Chia cho số vụ tai nạn
+		2									-- Làm tròn 2 chữ số thập phân
+		)
+	),
+	FORMAT_STRING = "0.00"
+
+SELECT
+	{
+		[Measures].[FACT ACCIDENT Count],
+		[Measures].[Avg_Distance_Query]
+	} ON COLUMNS,
+
+	ORDER( -- ORDER sắp xếp giảm dần
+		FILTER( -- FILTER giữ thành phố trên 1.000 vụ
+			EXISTS( -- EXISTS lấy thành phố thuộc Texas
+				[DIM LOCATION].[CITY].[CITY].MEMBERS, -- Danh sách thành phố
+				{[DIM LOCATION].[STATE].&[TX]}		  -- Thuộc ban Texas
+			),
+			[Measures].[FACT ACCIDENT Count] > 1000   -- Chỉ lấy trên 1000 vụ
+		),
+		[Measures].[FACT ACCIDENT Count],			  -- Sắp xếp theo số vụ
+		BDESC
+	) ON ROWS
+
+FROM [US Accidents DW]
+WHERE (
+	[DIM LOCATION].[STATE].&[TX] -- giới hạn trong Texas
+);
+
+
+-- Câu 4: Với mỗi bang, tính tỷ lệ tai nạn trong điều kiện thời tiết(weather condition) có chứa “Fog” trên tổng số vụ của bang trong năm 2022.
+-- Chỉ hiển thị bang có tỷ lệ trên 5%, sắp xếp tỷ lệ giảm dần.
+WITH
+MEMBER [Measures].[Fog_Rate_Query] AS
+	IIF(
+		(
+			[Measures].[FACT ACCIDENT Count],
+			[DIM WEATHER].[WEATHER CONDITION].[All]
+		) = 0,
+		NULL, -- Không tính	tỉ lệ khi tổng số vụ là = 0
+
+		ROUND(
+			AGGREGATE(
+				FILTER(
+					[DIM WEATHER].[WEATHER CONDITION].[WEATHER CONDITION].MEMBERS,
+
+					-- Duyệt các điều kiện thời tiết
+					INSTR(
+						[DIM WEATHER].[WEATHER CONDITION].CurrentMember.Name, "Fog"
+						) > 0 -- Giữ điều kiện thời tiết có chứa "Fog"
+					),
+					[Measures].[FACT ACCIDENT Count]
+					-- Cộng số vụ thuộc các điều kiện vừa lọc
+				)
+				/
+				(
+                [Measures].[FACT ACCIDENT Count],
+                [DIM WEATHER].[WEATHER CONDITION].[All]
+				), -- Chia cho tổng số vụ ở mọi điều kiện thời tiết
+
+				4 -- Làm tròn tỷ lệ đến 4 chữ số thập phân
+				)
+    ),
+    FORMAT_STRING = "0.00%" -- Hiển thị dưới dạng phần trăm
+
+SELECT
+	{
+	[Measures].[FACT ACCIDENT Count], -- Tổng số vụ tai nạn của bang
+	[Measures].[Fog_Rate_Query]		  -- Tỷ lệ tai nạn khi có sương mù
+	} ON COLUMNS,
+
+	ORDER(
+		FILTER(
+			NONEMPTY(
+				[DIM LOCATION].[STATE].[STATE].MEMBERS,
+				[Measures].[FACT ACCIDENT Count]
+			), -- Giữ các bang có data trong năm được lọc
+
+			[Measures].[Fog_Rate_Query] > 0.05  -- Chỉ lấy bang có tỷ lệ trên 5%
+		),
+		[Measures].[Fog_Rate_Query], -- Sắp xếp theo tỷ lệ
+		BDESC                       -- Giảm dần
+		) ON ROWS
+FROM [US Accidents DW]
+
+WHERE (
+    [ID START DATE].[YEAR].&[2022] -- Chỉ xét năm 2022
+);
+
+
+-- Câu 5: Thống kê số vụ tai nạn ban ngày và ban đêm theo tháng,
+-- tổng hợp lên quý và năm, đồng thời phân biệt ngày thường và cuối tuần.
+
+WITH
+MEMBER [Measures].[Day_Count_Query] AS
+    (
+        [Measures].[FACT ACCIDENT Count],       -- Đếm số vụ tai nạn
+        [FACT ACCIDENT].[SUNRISE SUNSET].&[Day]  -- Chỉ tính ban ngày
+    )
+
+MEMBER [Measures].[Night_Count_Query] AS
+    (
+        [Measures].[FACT ACCIDENT Count],         -- Đếm số vụ tai nạn
+        [FACT ACCIDENT].[SUNRISE SUNSET].&[Night]  -- Chỉ tính ban đêm
+    )
+
+MEMBER [Measures].[Total_Count_Query] AS
+    (
+        [Measures].[FACT ACCIDENT Count],      -- Đếm số vụ tai nạn
+        [FACT ACCIDENT].[SUNRISE SUNSET].[All] -- Tổng mọi giá trị ngày/đêm
+    )
+
+SELECT
+	{
+	[Measures].[Day_Count_Query],    -- Cột số vụ ban ngày
+	[Measures].[Night_Count_Query],  -- Cột số vụ ban đêm
+	[Measures].[Total_Count_Query]  -- Cột tổng số vụ
+	} ON COLUMNS,
+
+	NONEMPTY -- Bỏ các dòng có cả ba cột đều rỗng
+	(
+		HIERARCHIZE(
+            {
+                [ID START DATE].[Hierarchy].[YEAR].MEMBERS,    -- Cấp năm
+                [ID START DATE].[Hierarchy].[QUARTER].MEMBERS, -- Cấp quý
+                [ID START DATE].[Hierarchy].[MONTH].MEMBERS    -- Cấp tháng
+            }
+        ) -- Sắp xếp theo phân cấp năm → quý → tháng
+
+        * -- Kết hợp từng mốc thời gian với từng nhóm ngày
+
+		[ID START DATE].[IS WEEKEND].[IS WEEKEND].MEMBERS -- Lấy cả True và False
+		-- False = ngày thường, True = cuối tuần
+	) ON ROWS
+FROM [US Accidents DW];
+
+-- Câu 6. Liệt kê 5 cặp đường và thành phố tại California có nhiều vụ tai nạn ban đêm tại vị trí có đèn giao thông nhất.
+-- Dùng WITH MEMBER để tính số vụ thỏa điều kiện, rồi dùng * ghép đường với thành phố trước khi chọn Top 5.
+WITH
+MEMBER [Measures].[Night_Signal_Count_Query] AS
+    (
+        [Measures].[FACT ACCIDENT Count],                    -- Đếm số vụ tai nạn
+        [FACT ACCIDENT].[SUNRISE SUNSET].&[Night],            -- Chỉ tính ban đêm
+        [DIM TRAFFIC SIGNAL].[TRAFFIC SIGNAL].&[True]        -- Có đèn giao thông
+    )
+
+SELECT
+    [Measures].[Night_Signal_Count_Query] ON COLUMNS, -- Hiển thị số vụ của mỗi cặp
+
+    TOPCOUNT(
+        NONEMPTY( -- loại các cặp đường–thành phố có ô số vụ rỗng trước khi TOPCOUNT chọn Top 5.
+            (
+                [DIM LOCATION].[STREET].[STREET].MEMBERS -- Danh sách đường
+                *
+                [DIM LOCATION].[CITY].[CITY].MEMBERS     -- Ghép với thành phố
+            ),
+            [Measures].[Night_Signal_Count_Query] -- Giữ các cặp có vụ thỏa điều kiện
+        ),
+        5, -- Lấy 5 cặp đứng đầu
+        [Measures].[Night_Signal_Count_Query] -- Xếp hạng theo số vụ giảm dần
+    ) ON ROWS
+
+FROM [US Accidents DW]
+
+WHERE (
+    [DIM LOCATION].[STATE].&[CA] -- Chỉ xét các vụ tại California
+);
+
+-- Câu 7. Thống kê tổng số vụ tai nạn, tỷ lệ tăng trưởng so với cùng kỳ năm trước (YoY),
+-- tỷ lệ vụ Severity 3–4 và tỷ lệ vụ ban đêm theo từng quý, đồng thời tổng hợp theo năm từ 2019 đến 2022.
+
+
+-- 1. Tạo measure phụ để lấy số vụ của cùng kỳ năm trước.
+WITH
+MEMBER [Measures].[Previous_Year_Count_Query] AS
+    (
+        [Measures].[FACT ACCIDENT Count],               -- Đếm số vụ cùng kỳ năm trước
+        PARALLELPERIOD(
+            [ID START DATE].[Hierarchy].[YEAR],         -- Lùi theo cấp năm
+            1,                                          -- Lùi 1 năm
+            [ID START DATE].[Hierarchy].CurrentMember   -- Kỳ hiện tại trên dòng
+        )
+    )
+
+-- 2. Tính tỷ lệ tăng hoặc giảm số vụ so với cùng kỳ năm trước.
+-- Công thức: (số vụ kỳ hiện tại − số vụ cùng kỳ năm trước) / số vụ cùng kỳ năm trước.
+MEMBER [Measures].[YoY_Growth_Query] AS
+    IIF(
+        ISEMPTY([Measures].[Previous_Year_Count_Query])
+            OR [Measures].[Previous_Year_Count_Query] = 0,
+        NULL, -- Để trống nếu cùng kỳ năm trước thiếu dữ liệu hoặc có 0 vụ
+        (
+            [Measures].[FACT ACCIDENT Count]
+            - [Measures].[Previous_Year_Count_Query] -- Số vụ tăng hoặc giảm
+        )
+        / [Measures].[Previous_Year_Count_Query]     -- Chia cho số vụ cùng kỳ
+    ),
+    FORMAT_STRING = "0.00%" -- 0.125 --> 12.50%
+
+
+-- 3. Tính tỷ lệ vụ thuộc Severity 3 hoặc 4 trên tổng số vụ trong kỳ.
+MEMBER [Measures].[Severity_3_4_Rate_Query] AS
+    IIF(
+        [Measures].[FACT ACCIDENT Count] = 0,
+        NULL, -- Để trống khi tổng số vụ bằng 0
+        (
+            (
+                [Measures].[FACT ACCIDENT Count],
+                [DIM SEVERITY].[ID SEVERITY].&[3] -- Số vụ Severity 3
+            )
+            +
+            (
+                [Measures].[FACT ACCIDENT Count],
+                [DIM SEVERITY].[ID SEVERITY].&[4] -- Số vụ Severity 4
+            )
+        )
+        / [Measures].[FACT ACCIDENT Count] -- Tổng số vụ trong kỳ
+    ),
+    FORMAT_STRING = "0.00%"
+
+-- 4. Tính tỷ lệ vụ xảy ra ban đêm trên tổng số vụ trong kỳ.
+MEMBER [Measures].[Night_Accident_Rate_Query] AS
+    IIF(
+        [Measures].[FACT ACCIDENT Count] = 0,
+        NULL,
+        (
+            [Measures].[FACT ACCIDENT Count],
+            [FACT ACCIDENT].[SUNRISE SUNSET].&[Night] -- Số vụ ban đêm
+        )
+        / [Measures].[FACT ACCIDENT Count] -- Tổng số vụ trong kỳ
+    ),
+    FORMAT_STRING = "0.00%"
+
+SELECT
+    {
+        [Measures].[FACT ACCIDENT Count],    -- Tổng số vụ
+        [Measures].[YoY_Growth_Query],       -- Tăng trưởng so với cùng kỳ
+        [Measures].[Severity_3_4_Rate_Query], -- Tỷ lệ vụ Severity 3–4
+        [Measures].[Night_Accident_Rate_Query] -- Tỷ lệ vụ ban đêm
+    } ON COLUMNS,
+
+    NON EMPTY
+    HIERARCHIZE(
+        DESCENDANTS(
+            {
+                [ID START DATE].[Hierarchy].[2019]
+                :
+                [ID START DATE].[Hierarchy].[2022]
+            }, -- Các năm cần hiển thị
+            [ID START DATE].[Hierarchy].[QUARTER],
+            SELF_AND_BEFORE -- Giữ cả dòng năm và các dòng quý bên dưới
+        )
+    ) ON ROWS
+
+FROM [US Accidents DW];

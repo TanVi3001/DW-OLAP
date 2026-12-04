@@ -1,22 +1,7 @@
-# Power BI Reports
+# Báo cáo Power BI
 
-Folder này chứa các báo cáo Power BI cho dự án US Accidents Data Warehouse.
+Thư mục chứa `3_PBi.pbix` và `Video_Olap_PBI.pbix`. Báo cáo `3_PBi.pbix` sử dụng kết nối tới cube SSAS của project; để mở trên máy khác cần kiểm tra server, database, quyền truy cập và trạng thái kết nối.
 
-## Nội dung:
+Báo cáo có các trang phân tích Severity, Top 5 bang theo Distance và hạ tầng giao thông. Bộ lọc trên trang tác động đến kết quả hiển thị; khi so sánh số liệu cần kiểm tra trạng thái lọc, đặc biệt bộ lọc tiểu bang trong bảng so sánh toàn quốc với California.
 
-- Power BI Desktop files (.pbix)
-- Data models
-- Visualizations & dashboards
-- Reports & analytics
-
-## Hướng dẫn:
-
-1. Mở file `.pbix` bằng Power BI Desktop
-2. Kết nối đến SSAS Cube hoặc SQL Server
-3. Refresh data nếu cần
-4. Xem các dashboard và reports
-
----
-
-**Project:** US Accidents DW - OLAP  
-**Date:** October 2026
+Với kết nối trực tiếp tới SSAS Multidimensional, các calculated member được định nghĩa tại cube bằng MDX. Sau khi cập nhật cube, deploy và kiểm tra lại kết nối trong Power BI. Không chạy lại các script SQL hoặc thay đổi dữ liệu nguồn chỉ để mở báo cáo.

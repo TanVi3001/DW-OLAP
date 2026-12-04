@@ -1,4 +1,4 @@
-﻿# DW-OLAP — US Accidents Data Warehouse & OLAP
+# DW-OLAP — US Accidents Data Warehouse & OLAP
 
 ## 1. Giới thiệu đề tài
 
@@ -19,7 +19,7 @@ Dữ liệu gồm khoảng **500.000 bản ghi tai nạn trong giai đoạn 2016
 5. Tạo measure, calculated member và named set phục vụ phân tích.
 6. Giải quyết 15 câu hỏi nghiệp vụ bằng SQL/MDX, Cube Browser và Excel PivotTable.
 7. Xây dựng báo cáo trực quan bằng Power BI.
-8. Chuẩn bị nền tảng cho các phân tích Data Mining ở giai đoạn tiếp theo.
+8. Thực nghiệm phân loại Severity bằng XGBoost, WCFR–XGBoost, FT-Transformer và TabM.
 
 ### Phạm vi phân tích
 
@@ -87,16 +87,16 @@ Kho dữ liệu sử dụng mô hình **Star Schema**, gồm:
 - Dữ liệu cho Looker được trích từ file đã làm sạch bằng [`Looker/extract_looker_data.py`](Looker/extract_looker_data.py) (giữ 11 cột: ID, Start_Time, Severity, Distance, City, State, Junction, Roundabout, Railway, Traffic_Signal, Sunrise_Sunset).
 - Bản xuất báo cáo: [`Looker/US_Accident_Looker.pdf`](Looker/US_Accident_Looker.pdf).
 
-### 4.7. Data Mining — phạm vi dự kiến
+### 4.7. Data Mining
 
-Thư mục [`DataMining/`](DataMining/) được tạo để lưu notebook, script, mô hình và kết quả phân tích dự đoán trong giai đoạn tiếp theo. Hiện tại phần chính của đồ án tập trung vào Data Warehouse và OLAP; các mô hình classification, clustering hoặc prediction chưa được xem là hoàn thành nếu chưa có file kết quả tương ứng.
+Thực nghiệm phân loại Severity 1–4 bằng XGBoost, WCFR–XGBoost, FT-Transformer và TabM trên `Accidents_500.csv`. Notebook gốc, bản fine-tune và output đã chạy nằm tại [DataMining/](DataMining/). Severity thể hiện mức ảnh hưởng đến giao thông, không phải số thương vong. Xem [hướng dẫn Data Mining](DataMining/README.md) để phân biệt các phiên bản và cách chạy.
 
 ## 5. Cấu trúc repository
 
 ```text
 DW-OLAP/
 ├── archive/              # Dữ liệu CSV; một số file lớn dùng Git LFS
-├── DataMining/           # Khu vực dành cho mô hình và kết quả Data Mining
+├── DataMining/           # Notebook và kết quả Data Mining
 ├── images/               # Danh sách và yêu cầu hình ảnh báo cáo
 ├── Looker/               # Báo cáo Looker Studio (PDF) và script trích dữ liệu
 ├── Pivot_Excel/          # Workbook PivotTable
@@ -119,7 +119,7 @@ DW-OLAP/
 | [`tools/clean_columns.py`](tools/clean_columns.py), [`tools/split_csv.py`](tools/split_csv.py) | Tiền xử lý: giữ 31 cột cần dùng, cắt CSV thành 2 phần |
 | [`Pivot_Excel/`](Pivot_Excel/) | Kết quả phân tích bằng Excel PivotTable |
 | [`PowerBI/`](PowerBI/) | Báo cáo trực quan Power BI |
-| [`DataMining/`](DataMining/) | Khu vực chuẩn bị cho Data Mining |
+| [`DataMining/`](DataMining/) | Notebook, hướng dẫn và kết quả Data Mining |
 | [`Tai_lieu/`](Tai_lieu/) | Ngữ cảnh, 15 câu hỏi và hướng dẫn |
 
 ## 6. Cách mở và sử dụng
@@ -159,7 +159,7 @@ Mở [`PowerBI/3_PBi.pbix`](PowerBI/3_PBi.pbix) bằng Power BI Desktop. Khi dù
 Hướng phát triển tiếp theo:
 
 - Hoàn thiện dashboard Power BI cho toàn bộ 15 câu hỏi.
-- Bổ sung Data Mining để dự đoán severity hoặc phân nhóm khu vực rủi ro cao.
+- Tiếp tục đánh giá thực nghiệm phân loại Severity và kiểm tra tính ổn định trên các cách chia dữ liệu.
 - Bổ sung kiểm thử tự động cho ETL và truy vấn MDX.
 - Tối ưu partition, aggregation và hiệu năng khi dùng toàn bộ dữ liệu.
 - Hoàn thiện tài liệu triển khai để có thể dựng lại hệ thống từ đầu.
