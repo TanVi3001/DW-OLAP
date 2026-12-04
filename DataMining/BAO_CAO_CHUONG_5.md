@@ -37,6 +37,10 @@ File `Accidents_500.csv` trong các lần chạy ghi nhận **500.000 dòng và 
 
 Severity 2 chiếm tỷ trọng lớn, trong khi Severity 1 và 4 có ít mẫu hơn. Do đó, một độ chính xác tổng thể cao chưa đủ để phản ánh chất lượng dự đoán trên các lớp thiểu số. Một số thuộc tính có giá trị thiếu, chẳng hạn `Precipitation(in)` và `Wind_Chill(F)`; bước tiền xử lý cần xử lý các giá trị này trước khi huấn luyện.
 
+![Hình 5.1. Phân bố Severity trong file dữ liệu. Nguồn: output notebook XGBoost gốc.](Snapshots_Notebook/01_phan_bo_severity.png)
+
+*Hình 5.1. Phân bố Severity trong file dữ liệu. Nguồn: output notebook XGBoost gốc.*
+
 ### 5.2.2. Lựa chọn và tạo đặc trưng
 
 Thời điểm dự đoán được đặt gần thời điểm bắt đầu sự cố. Các notebook tạo tập 41 đặc trưng đầu vào, gồm 18 đặc trưng số và 23 đặc trưng phân loại. Các nhóm thông tin chính gồm:
@@ -80,6 +84,10 @@ XGBoost xây dựng các cây liên tiếp, mỗi cây góp phần điều chỉ
 
 Cấu hình gốc giới hạn tối đa 250 cây, `max_depth=6`, learning rate 0,08, `subsample=0,8`, `colsample_bytree=0,8` và `reg_lambda=2`; dừng sớm có patience 20 vòng. Kết quả trên test đạt Macro-F1 **0,3998**, Accuracy **0,6022** và Balanced Accuracy **0,6894**.
 
+![Hình 5.2. Ma trận nhầm lẫn XGBoost gốc trên tập test. Hàng là lớp thực tế, cột là lớp dự đoán.](Snapshots_Notebook/02_xgboost_goc_confusion.png)
+
+*Hình 5.2. Ma trận nhầm lẫn XGBoost gốc trên tập test. Hàng là lớp thực tế, cột là lớp dự đoán.*
+
 #### 5.3.1.2. Fine-tune
 
 Notebook fine-tune lấy mẫu 20 tổ hợp siêu tham số và đánh giá mỗi tổ hợp bằng kiểm định chéo 5 fold theo nhóm trên development. Các tham số được khảo sát gồm độ sâu cây, learning rate, mức lấy mẫu hàng/cột, `min_child_weight`, `gamma`, các hệ số regularization và `max_bin`. Mỗi lượt giới hạn 1.500 vòng boosting và áp dụng early stopping theo cấu hình notebook. Cấu hình được chọn theo Macro-F1 validation trung bình, không dựa trên test.
@@ -87,6 +95,10 @@ Notebook fine-tune lấy mẫu 20 tổ hợp siêu tham số và đánh giá m�
 Trial 5 được chọn với Macro-F1 CV **0,5073 ± 0,0037**. Các thông số chính gồm `max_depth=8`, `min_child_weight=5`, learning rate 0,08718, `subsample=0,85`, `colsample_bytree=0,75`, `gamma=0,15`, `reg_alpha=0,5` và `reg_lambda≈12,5312`. Số vòng cuối sử dụng trung vị từ các fold là 1.494. Sau khi huấn luyện lại, Macro-F1 test đạt **0,5048**, tăng khoảng **0,1050 điểm** so với bản gốc; Accuracy tăng từ 0,6022 lên 0,7324. Balanced Accuracy giảm từ 0,6894 xuống 0,6701, cho thấy mức cải thiện phụ thuộc vào độ đo.
 
 Nguồn: [output XGBoost gốc](Output/xgboost.ipynb) và [output fine-tune XGBoost](FineTuneModel/Output/Chapter5_xgboost-finetune-final.ipynb).
+
+![Hình 5.3. Ma trận nhầm lẫn XGBoost sau fine-tune trên tập test.](Snapshots_Notebook/03_xgboost_finetune_confusion.png)
+
+*Hình 5.3. Ma trận nhầm lẫn XGBoost sau fine-tune trên tập test.*
 
 ### 5.3.2. WCFR–XGBoost
 
@@ -98,9 +110,17 @@ Trong output gốc, WCFR chọn **10 đặc trưng** và được fit trên mẫ
 
 Notebook gốc dùng công thức WCFR gốc theo ghi chú trong output. Thí nghiệm CV/fine-tune sau dùng công thức ứng dụng theo notebook; vì vậy không nên diễn giải sự thay đổi kết quả chỉ do K hoặc kích thước mẫu selector.
 
+![Hình 5.4. Ma trận nhầm lẫn WCFR–XGBoost gốc K=10 trên tập test.](Snapshots_Notebook/04_wcfr_goc_confusion.png)
+
+*Hình 5.4. Ma trận nhầm lẫn WCFR–XGBoost gốc K=10 trên tập test.*
+
 #### 5.3.2.2. Tìm K và fine-tune
 
 Thí nghiệm [quét K](Output/1-39-wcfr-xgboost.ipynb) đánh giá các giá trị **K từ 1 đến 39** bằng 5-fold CV trên development; K là số đặc trưng gốc giữ lại, không phải số cột sau one-hot. Dù ban đầu có 41 đặc trưng, số đặc trưng biến thiên khả dụng đã giới hạn miền K trong lần chạy này. **K=37** có Macro-F1 CV cao nhất trong các giá trị được thử, đạt **0,4268 ± 0,0017**. Không thể kết luận K=37 là tối ưu trên mọi giá trị hoặc mọi cách chia dữ liệu.
+
+![Hình 5.5. Macro-F1 validation trung bình theo K trong thí nghiệm chọn K bằng 5-fold CV; thanh sai số thể hiện độ lệch chuẩn giữa các fold.](Snapshots_Notebook/05_wcfr_chon_k_cv.png)
+
+*Hình 5.5. Macro-F1 validation trung bình theo K trong thí nghiệm chọn K bằng 5-fold CV; thanh sai số thể hiện độ lệch chuẩn giữa các fold.*
 
 Với K=37 đã chốt từ bước trên, notebook fine-tune đánh giá 20 tổ hợp cấu hình XGBoost bằng 5 fold cho cả hai nhánh WCFR và full-feature. Bộ chọn được fit lại trong từng training fold; tại lần huấn luyện cuối, WCFR được fit trên toàn bộ **400.038** dòng development. Thực nghiệm sử dụng phiên bản công thức WCFR ứng dụng; không khẳng định quy trình là bản sao đầy đủ của paper.
 
@@ -113,6 +133,14 @@ Chênh lệch Macro-F1 giữa hai nhánh là khoảng **0,00025 điểm**, rất
 
 Nguồn: [output WCFR gốc](Output/wcfr-xgboost1.ipynb), [quét K](Output/1-39-wcfr-xgboost.ipynb) và [output WCFR fine-tune](FineTuneModel/Output/Chapter5_WCFR_XGBoost_FineTune_Colab.ipynb).
 
+![Hình 5.6. Ma trận nhầm lẫn XGBoost full-feature trong thí nghiệm đối chiếu WCFR fine-tune.](Snapshots_Notebook/06_xgboost_doi_chieu_confusion.png)
+
+*Hình 5.6. Ma trận nhầm lẫn XGBoost full-feature trong thí nghiệm đối chiếu WCFR fine-tune.*
+
+![Hình 5.7. Ma trận nhầm lẫn WCFR–XGBoost K=37 sau fine-tune.](Snapshots_Notebook/07_wcfr_finetune_confusion.png)
+
+*Hình 5.7. Ma trận nhầm lẫn WCFR–XGBoost K=37 sau fine-tune.*
+
 ### 5.3.3. FT-Transformer
 
 #### 5.3.3.1. Cách triển khai ban đầu
@@ -120,6 +148,10 @@ Nguồn: [output WCFR gốc](Output/wcfr-xgboost1.ipynb), [quét K](Output/1-39-
 FT-Transformer chuyển đặc trưng số và đặc trưng phân loại thành các token. Các Transformer block áp dụng self-attention để học tương tác giữa các token, sau đó phần đầu ra chuyển biểu diễn tổng hợp thành bốn logits. Notebook sử dụng implementation FT-Transformer của `rtdl_revisiting_models`, hàm mất mát weighted cross-entropy và AdamW.
 
 Cấu hình gốc sử dụng 2 block, `d_block=64`, 4 attention head, batch size 512, tối đa 8 epoch và early stopping với patience 3. Checkpoint được chọn theo Macro-F1 trên validation. Kết quả test đạt Macro-F1 **0,4052**, Accuracy **0,6406** và Balanced Accuracy **0,6620**.
+
+![Hình 5.8. Ma trận nhầm lẫn FT-Transformer gốc trên tập test.](Snapshots_Notebook/08_ft_goc_confusion.png)
+
+*Hình 5.8. Ma trận nhầm lẫn FT-Transformer gốc trên tập test.*
 
 #### 5.3.3.2. Fine-tune
 
@@ -129,6 +161,10 @@ Trên test, Macro-F1 của bản fine-tune là **0,3707**, thấp hơn bản g�
 
 Nguồn: [output FT-Transformer gốc](Output/chapter5-ft-transformer-kaggle.ipynb) và [output fine-tune](FineTuneModel/Output/Chapter5_ft-transformer-finetune.ipynb).
 
+![Hình 5.9. Ma trận nhầm lẫn FT-Transformer sau fine-tune trên tập test.](Snapshots_Notebook/09_ft_finetune_confusion.png)
+
+*Hình 5.9. Ma trận nhầm lẫn FT-Transformer sau fine-tune trên tập test.*
+
 ### 5.3.4. TabM
 
 #### 5.3.4.1. Cách triển khai ban đầu
@@ -137,11 +173,19 @@ TabM sử dụng nhiều thành viên dự đoán song song với phần lớn t
 
 Trong huấn luyện, cross-entropy có trọng số được tính cho từng thành viên rồi lấy trung bình loss. Khi suy luận, softmax được tính cho từng thành viên và các xác suất được lấy trung bình trước khi chọn lớp. Cấu hình gốc dùng batch size 512, tối đa 8 epoch và patience 3. Kết quả test đạt Macro-F1 **0,3746**, Accuracy **0,5569** và Balanced Accuracy **0,6765**.
 
+![Hình 5.10. Ma trận nhầm lẫn TabM gốc trên tập test.](Snapshots_Notebook/10_tabm_goc_confusion.png)
+
+*Hình 5.10. Ma trận nhầm lẫn TabM gốc trên tập test.*
+
 #### 5.3.4.2. Fine-tune
 
 Ba cấu hình được thử bằng 5-fold CV: TabM K=8 cơ sở, K=16 cơ sở và K=16 với regularization mạnh hơn. Cấu hình `tabm_k8_base` được chọn với Macro-F1 CV **0,3830 ± 0,0019**; mô hình cuối được fit lại trong 8 epoch. Macro-F1 test đạt **0,3829**, tăng khoảng **0,0084 điểm** so với lần chạy gốc; Accuracy tăng từ 0,5569 lên 0,5678. Kết quả cho thấy cải thiện nhỏ trong lần chạy này, không khẳng định cấu hình K=8 là tốt nhất với mọi ngân sách và dữ liệu.
 
 Nguồn: [output TabM gốc](Output/tabm-project.ipynb) và [output fine-tune TabM](FineTuneModel/Output/Chapter5_TabM_FineTune_Colab.ipynb).
+
+![Hình 5.11. Ma trận nhầm lẫn TabM sau fine-tune trên tập test.](Snapshots_Notebook/11_tabm_finetune_confusion.png)
+
+*Hình 5.11. Ma trận nhầm lẫn TabM sau fine-tune trên tập test.*
 
 ## 5.4. So sánh kết quả thực nghiệm
 
