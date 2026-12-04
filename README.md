@@ -59,7 +59,7 @@ Kho dữ liệu sử dụng mô hình **Star Schema**, gồm:
 
 - Đã tạo project SSIS và package ETL.
 - Đã thực hiện đọc dữ liệu nguồn, làm sạch, biến đổi và nạp vào bảng dimension/fact.
-- Project và package nằm trong [`SSIS/`](SSIS/).
+- Project và package nằm trong [`SSIS/`](SSIS/). Mô tả luồng ETL và cách chạy: [SSIS/README.md](SSIS/README.md).
 
 ### 4.3. Cube OLAP bằng SSAS
 
@@ -67,6 +67,7 @@ Kho dữ liệu sử dụng mô hình **Star Schema**, gồm:
 - Đã triển khai cube trên SQL Server Analysis Services.
 - Đã tạo calculated members về junction, railway, roundabout, traffic signal, YoY growth, average distance và fog accident rate.
 - Đã tạo named sets, tiêu biểu là Top 5 street tại California trong điều kiện ban đêm và có đèn giao thông.
+- Cấu trúc cube, danh sách calculated member/named set và cách deploy: [SSAS/README.md](SSAS/README.md).
 
 ### 4.4. Truy vấn MDX và PivotTable
 
@@ -85,7 +86,7 @@ Kho dữ liệu sử dụng mô hình **Star Schema**, gồm:
 ### 4.6. Looker Studio
 
 - Dữ liệu cho Looker được trích từ file đã làm sạch bằng [`Looker/extract_looker_data.py`](Looker/extract_looker_data.py) (giữ 11 cột: ID, Start_Time, Severity, Distance, City, State, Junction, Roundabout, Railway, Traffic_Signal, Sunrise_Sunset).
-- Bản xuất báo cáo: [`Looker/US_Accident_Looker.pdf`](Looker/US_Accident_Looker.pdf).
+- Bản xuất báo cáo: [`Looker/US_Accident_Looker.pdf`](Looker/US_Accident_Looker.pdf); ảnh chụp 3 trang và nhận xét: [Looker/README.md](Looker/README.md).
 
 ### 4.7. Data Mining
 
